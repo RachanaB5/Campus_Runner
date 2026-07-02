@@ -27,6 +27,7 @@ interface AuthContextType {
   user: User | null;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<void>;
+  guestLogin: () => Promise<void>;
   register: (name: string, email: string, password: string, phone?: string, isRunner?: boolean) => Promise<{
     requires_verification?: boolean;
     access_token?: string;
@@ -71,6 +72,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = async (email: string, password: string) => {
     const data = await authAPI.login(email, password);
+    if (data.access_token) {
+      setToken(data.access_token);
+      setUser(data.user);
+      setIsLoggedIn(true);
+    }
+  };
+
+  const guestLogin = async () => {
+    const data = await authAPI.guestLogin();
     if (data.access_token) {
       setToken(data.access_token);
       setUser(data.user);
@@ -135,7 +145,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ isLoggedIn, user, isLoading, login, register, verifySignupOtp, logout, updateProfile, updateUser }}>
+    <AuthContext.Provider value={{ isLoggedIn, user, isLoading, login, guestLogin, register, verifySignupOtp, logout, updateProfile, updateUser }}>
       {children}
     </AuthContext.Provider>
   );

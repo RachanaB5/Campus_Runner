@@ -6,7 +6,7 @@ import { useAuth } from "../context/AuthContext";
 export function Login() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { login, register } = useAuth();
+  const { login, register, guestLogin } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
@@ -71,6 +71,19 @@ export function Login() {
         return;
       }
       setError(err?.message || (isLogin ? "Login failed" : "Registration failed"));
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleGuestLogin = async () => {
+    setError("");
+    setIsLoading(true);
+    try {
+      await guestLogin();
+      navigate("/");
+    } catch (err: any) {
+      setError(err?.message || "Guest login failed");
     } finally {
       setIsLoading(false);
     }
@@ -217,6 +230,18 @@ export function Login() {
               {isLoading && <Loader className="w-4 h-4 animate-spin" />}
               {isLogin ? "Login" : "Create Account"}
             </button>
+
+            {isLogin && (
+              <button
+                type="button"
+                onClick={handleGuestLogin}
+                disabled={isLoading}
+                className="w-full bg-gray-100 hover:bg-gray-200 disabled:bg-gray-50 text-gray-700 py-3 rounded-lg transition-colors flex items-center justify-center gap-2 font-semibold text-sm border border-gray-200 shadow-sm"
+              >
+                {isLoading && <Loader className="w-4 h-4 animate-spin" />}
+                Login as Guest (Demo)
+              </button>
+            )}
 
             {isLogin && (
               <div className="text-center">

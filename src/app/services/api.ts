@@ -118,6 +118,12 @@ export const authAPI = {
     });
   },
 
+  guestLogin: async () => {
+    return apiRequest('/auth/guest-login', {
+      method: 'POST',
+    });
+  },
+
   getCurrentUser: async () => {
     return apiRequest('/auth/me', {
       method: 'GET',

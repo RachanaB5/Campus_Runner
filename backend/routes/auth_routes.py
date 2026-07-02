@@ -466,6 +466,54 @@ def logout():
     return jsonify({'message': 'Logout successful'}), 200
 
 
+@auth_bp.route('/guest-login', methods=['POST'])
+def guest_login():
+    """Guest login endpoint that logs in a guest user"""
+    try:
+        email = 'guest@rvu.edu.in'
+        user = User.query.filter_by(email=email).first()
+        
+        if not user:
+            # Create a guest user
+            user = User(
+                id=str(uuid.uuid4()),
+                name='Guest Student',
+                email=email,
+                phone='9999999999',
+                role='customer',
+                is_verified=True
+            )
+            user.set_password('guest@123')
+            db.session.add(user)
+            db.session.commit()
+            
+            # Create reward points for the guest user
+            reward = RewardPoints(
+                id=str(uuid.uuid4()),
+                user_id=user.id,
+                total_points=50,
+                points_balance=50,
+                tier='bronze'
+            )
+            db.session.add(reward)
+            db.session.commit()
+            print(f"✅ Created guest user: {email}")
+            
+        access_token = create_access_token(identity=user.id, expires_delta=timedelta(days=30))
+        print(f"✅ Guest user logged in: {email}")
+        
+        return jsonify({
+            'message': 'Guest login successful',
+            'user': user.to_dict(),
+            'access_token': access_token
+        }), 200
+        
+    except Exception as e:
+        print(f"❌ Guest login error: {str(e)}")
+        db.session.rollback()
+        return jsonify({'error': 'Guest login failed', 'message': str(e)}), 500
+
+
 # ---------------------------------------------------------------------------
 # DEV-ONLY: expose in-memory OTP store for testing (never ship to production)
 # Activate by running Flask in debug mode OR setting DEV_OTP_ENDPOINT=1
