@@ -4,7 +4,7 @@ import { useCart } from "../context/CartContext";
 import { useAuth } from "../context/AuthContext";
 import { 
   AlertCircle, MapPin, Phone, Truck, CheckCircle2, 
-  ArrowLeft, Shield, ChevronRight, Info
+  ArrowLeft, Shield, ChevronRight
 } from "lucide-react";
 import { api, paymentAPI } from "../services/api";
 import { PaymentMethodSelector } from "../components/PaymentMethodSelector";
